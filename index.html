@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Brand | Digital invitations</title>
+<meta name="claude:search" content="Landing page for a digital invitation service. Visitors read about wedding, birthday and party invitations, look at templates and prices, and find help and contact links. Wine and gold design with Khmer and English text. Also called an e-invitation or online invitation site.">
+<meta name="description" content="Design digital wedding and event invitations in Khmer or English. Share one link and track replies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Khmer:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine: #4A1A2A;
+  --wine-deep: #2E0F1A;
+  --gold: #B8912F;
+  --paper: #FCFAF7;
+  --card: #FFFDF9;
+  --ink: #241A1D;
+  --muted: #6B5C60;
+  --line: #D9CBBF;
+  --on-dark: #F3ECE6;
+  --on-dark-muted: #D8C9CC;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wine: #E7C0CB;
+    --paper: #1A1215;
+    --card: #241A1D;
+    --ink: #F3ECE6;
+    --muted: #BBAAAE;
+    --line: #4A3A3F;
+  }
+}
+:root[data-theme="dark"] {
+  --wine: #E7C0CB;
+  --paper: #1A1215;
+  --card: #241A1D;
+  --ink: #F3ECE6;
+  --muted: #BBAAAE;
+  --line: #4A3A3F;
+}
+*, *::before, *::after { box-sizing: border-box; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  font-family: "Noto Sans Khmer", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--paper);
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+h1, h2, h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 0.6em;
+}
+h1 { font-size: clamp(2.6rem, 5.5vw, 4.25rem); }
+h2 { font-size: clamp(2rem, 3.5vw, 2.75rem); }
+h3 { font-size: 1.5rem; }
+p { margin: 0 0 1em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Header */
+.bar { display: flex; align-items: center; gap: 1.5rem; min-height: 4.5rem; flex-wrap: wrap; }
+.logo {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--wine);
+  text-decoration: none;
+  margin-right: auto;
+}
+nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+nav a { text-decoration: none; font-size: 0.95rem; }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lang button {
+  background: none; border: 0; padding: 0.25rem 0.5rem;
+  font: inherit; color: var(--muted); cursor: pointer;
+}
+.lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid var(--wine);
+  border-radius: 2px;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary { background: var(--wine); color: var(--paper); }
+.btn-ghost { background: transparent; color: var(--wine); }
+.btn:hover { opacity: 0.88; }
+
+/* Hero */
+.hero { background: var(--wine-deep); color: var(--on-dark); padding: 5rem 0; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
+.hero .lead { color: var(--on-dark-muted); font-size: 1.1rem; max-width: 36ch; }
+.hero .btn + .btn { margin-left: 0.5rem; }
+.hero .btn-primary { background: var(--gold); border-color: var(--gold); color: #1E0A12; }
+.hero .btn-ghost { color: var(--on-dark); border-color: var(--on-dark); }
+.card {
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  padding: 3rem 2rem;
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 10px;
+}
+.card .kicker { font-size: 0.9rem; color: var(--muted); margin: 0 0 1rem; }
+.card .names {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--wine);
+  margin: 0 0 1rem;
+}
+.card .meta { margin: 0; font-size: 0.95rem; }
+
+/* Sections */
+.section { padding: 4.5rem 0; }
+.section-lead { color: var(--muted); max-width: 52ch; margin: -1rem 0 2.5rem; }
+
+.types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+.types > div { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.types p { color: var(--muted); font-size: 0.95rem; }
+
+.templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.swatch {
+  height: 300px;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #fff;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem;
+}
+.template h3 { margin: 1rem 0 0.25rem; font-size: 1.35rem; }
+.template p { color: var(--muted); font-size: 0.95rem; }
+.template a { color: var(--wine); font-size: 0.95rem; }
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+}
+.steps li { counter-increment: step; }
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+.steps p { color: var(--muted); font-size: 0.95rem; }
+
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 2.5rem;
+}
+.features li { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; }
+.features p { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.plan {
+  border: 1px solid var(--line);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+}
+.plan.featured { border: 2px solid var(--wine); }
+.plan p { color: var(--muted); font-size: 0.95rem; }
+.plan .price {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--wine);
+  margin: 0.25rem 0 0.5rem;
+}
+.plan .btn { margin-top: auto; align-self: flex-start; }
+
+.help { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3.5rem; }
+.help a { text-decoration: none; border-top: 1px solid var(--line); padding-top: 1rem; }
+.help a:hover h3 { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
+.help h3 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+.help p { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+details { border-bottom: 1px solid var(--line); padding: 1rem 0; max-width: 720px; }
+summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+details p { margin: 0.75rem 0 0; color: var(--muted); }
+
+/* Footer */
+.site-foot { background: var(--wine-deep); color: var(--on-dark); padding: 3.5rem 0 2rem; }
+.site-foot a { color: var(--on-dark); }
+.site-foot .logo { color: var(--on-dark); margin: 0 0 0.5rem; }
+.site-foot h3 { font-size: 1.1rem; color: var(--on-dark-muted); }
+.site-foot p { font-size: 0.95rem; }
+.foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
+.legal {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #4A2A36;
+  font-size: 0.9rem;
+}
+.legal a { margin-right: 1.25rem; }
+
+/* Small screens */
+@media (max-width: 900px) {
+  .hero .wrap, .templates, .steps, .plans, .foot { grid-template-columns: 1fr; }
+  .types, .help { grid-template-columns: 1fr 1fr; }
+  .features { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .bar nav { order: 3; width: 100%; }
+  nav ul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; }
+  .lang { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .types, .features, .help { grid-template-columns: 1fr; }
+  .hero { padding: 3.5rem 0; }
+  .hero .btn + .btn { margin-left: 0; margin-top: 0.5rem; }
+  .swatch { height: 220px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="logo" href="#top">Your Brand</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#types">Invitations</a></li>
+        <li><a href="#templates">Templates</a></li>
+        <li><a href="#prices">Prices</a></li>
+        <li><a href="#help">Help</a></li>
+      </ul>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" aria-pressed="true">EN</button>
+      <button type="button" aria-pressed="false">ខ្មែរ</button>
+    </div>
+    <a class="btn btn-ghost" href="#">Sign in</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Invitations for weddings and every celebration</h1>
+        <p class="lead">Design a digital card in Khmer or English, share one link, and see who is coming. No printing and no postage.</p>
+        <p>
+          <a class="btn btn-primary" href="#templates">Choose a template</a>
+          <a class="btn btn-ghost" href="#prices">See prices</a>
+        </p>
+      </div>
+      <div class="card" role="img" aria-label="Sample invitation card">
+        <p class="kicker">Wedding ceremony</p>
+        <p class="names">Name &amp; Name</p>
+        <p class="meta">Saturday, date</p>
+        <p class="meta">Venue name, city</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="types">
+    <div class="wrap">
+      <h2>Made for the moments that matter</h2>
+      <div class="types">
+        <div><h3>Weddings</h3><p>Ceremonies and receptions, with your own wording and photos.</p></div>
+        <div><h3>Birthdays</h3><p>Parties for any age, with a theme that suits your guests.</p></div>
+        <div><h3>Parties</h3><p>Housewarmings, anniversaries, and gatherings of every size.</p></div>
+        <div><h3>Religious and memorial</h3><p>Ceremonies and remembrance events with a calm, simple layout.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="templates">
+    <div class="wrap">
+      <h2>Templates</h2>
+      <p class="section-lead">Start from a design, then change the names, colors, and text.</p>
+      <div class="templates">
+        <article class="template">
+          <div class="swatch" style="--c:#4A1A2A">Sample card</div>
+          <h3>Classic gold</h3>
+          <p>A formal layout with a gold frame. Suits weddings.</p>
+          <a href="#">Preview</a>
+        </article>
+        <article class="template">
+          <div class="swatch" style="--c:#7A4E5C">Sample card</div>
+          <h3>Soft garden</h3>
+          <p>A light layout with room for a photo.</p>
+          <a href="#">Preview</a>
+        </article>
+        <article class="template">
+          <div class="swatch" style="--c:#2F3A4A">Sample card</div>
+          <h3>Modern ink</h3>
+          <p>Simple type and one color. Suits parties and birthdays.</p>
+          <a href="#">Preview</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Pick a template</h3><p>Choose a design that fits your event.</p></li>
+        <li><h3>Add your details</h3><p>Enter names, date, venue, and a short message in Khmer or English.</p></li>
+        <li><h3>Share and track</h3><p>Send one link. Guests reply, and you see the list in one place.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <ul class="features">
+        <li><h3>Khmer and English</h3><p>Write one card in both languages, or choose one.</p></li>
+        <li><h3>QR codes</h3><p>Guests scan a code to open the invitation or send a gift.</p></li>
+        <li><h3>RSVP tracking</h3><p>See who said yes, who said no, and who has not replied.</p></li>
+        <li><h3>Guest import</h3><p>Upload a spreadsheet of names instead of typing each one.</p></li>
+        <li><h3>Phone friendly</h3><p>Every card reads well on a phone screen.</p></li>
+        <li><h3>Custom address</h3><p>Use your own web address for your event.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="prices">
+    <div class="wrap">
+      <h2>Prices</h2>
+      <!-- Placeholder prices: replace with your own before launch -->
+      <div class="plans">
+        <article class="plan">
+          <h3>Basic</h3>
+          <p class="price">$0</p>
+          <p>One template, up to 50 guests, English only.</p>
+          <a class="btn btn-ghost" href="#">Start free</a>
+        </article>
+        <article class="plan featured">
+          <h3>Standard</h3>
+          <p class="price">$10</p>
+          <p>All templates, up to 300 guests, Khmer and English.</p>
+          <a class="btn btn-primary" href="#">Choose Standard</a>
+        </article>
+        <article class="plan">
+          <h3>Custom</h3>
+          <p class="price">Talk to us</p>
+          <p>Your own design, web address, and support for large events.</p>
+          <a class="btn btn-ghost" href="#help">Contact us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="help">
+    <div class="wrap">
+      <h2>Need help?</h2>
+      <div class="help">
+        <a href="#"><h3>Contact us</h3><p>Send a question about your event or account.</p></a>
+        <a href="#faq"><h3>FAQ</h3><p>Answers to common questions.</p></a>
+        <a href="#"><h3>User guides</h3><p>Step-by-step videos and written guides.</p></a>
+      </div>
+      <h2 id="faq">Common questions</h2>
+      <details>
+        <summary>Can I write the invitation in Khmer?</summary>
+        <p>Yes. Write in Khmer, English, or both on the same card.</p>
+      </details>
+      <details>
+        <summary>How do guests reply?</summary>
+        <p>They open the link and choose yes or no. You see every reply in your guest list.</p>
+      </details>
+      <details>
+        <summary>Can guests send a gift by QR code?</summary>
+        <p>Yes, if you turn on payment in your card settings.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot">
+    <div>
+      <p class="logo">Your Brand</p>
+      <p>Digital invitations for weddings and events.</p>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p><a href="mailto:hello@example.com">hello@example.com</a><br>+000 000 000 000<br>Your address, city, country</p>
+    </div>
+    <div>
+      <h3>Follow</h3>
+      <p><a href="#">Facebook</a><br><a href="#">Telegram</a><br><a href="#">TikTok</a><br><a href="#">YouTube</a></p>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>&copy; 2026 Your Brand. All rights reserved.<br>
+      <a href="#">Privacy policy</a>
+      <a href="#">Terms of service</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
