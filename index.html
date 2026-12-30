@@ -227,6 +227,34 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 }
 .legal a { margin-right: 1.25rem; }
 
+[hidden] { display: none !important; }
+.auth-wrap { max-width: 420px; }
+.auth-wrap form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.auth-wrap label { display: grid; gap: 0.35rem; color: var(--muted); font-size: 0.95rem; }
+.auth-wrap input {
+  font: inherit; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 2px; padding: 0.7rem 0.8rem;
+}
+.auth-wrap form .btn { justify-self: start; }
+.form-error { min-height: 1.5em; margin: 0; color: #9B2226; }
+.invite-list { list-style: none; margin: 0 0 2rem; padding: 0; }
+.invite-list li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem;
+  border-top: 1px solid var(--line); padding: 1rem 0;
+}
+.invite-list span { color: var(--muted); font-size: 0.95rem; }
+
+.invite-form { display: grid; gap: 1rem; max-width: 560px; margin: 0 0 3rem; }
+.invite-form h3 { margin: 0; font-size: 1.35rem; }
+.invite-form label { display: grid; gap: 0.35rem; color: var(--muted); font-size: 0.95rem; }
+.invite-form input, .invite-form select, .invite-form textarea {
+  font: inherit; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 2px; padding: 0.7rem 0.8rem;
+}
+.invite-form .btn { justify-self: start; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.invite-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+.btn-danger { background: transparent; color: #9B2226; border-color: #9B2226; }
 /* Small screens */
 @media (max-width: 900px) {
   .hero .wrap, .templates, .steps, .plans, .foot { grid-template-columns: 1fr; }
@@ -263,7 +291,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
       <button type="button" aria-pressed="true">EN</button>
       <button type="button" aria-pressed="false">ខ្មែរ</button>
     </div>
-    <a class="btn btn-ghost" href="#">Sign in</a>
+    <button class="btn btn-ghost" id="signin-btn" type="button">Sign in</button>
   </div>
 </header>
 
@@ -403,6 +431,66 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
     </div>
   </section>
 
+
+  <section class="section" id="auth" hidden>
+    <div class="wrap auth-wrap">
+      <h2 id="auth-title">Sign in</h2>
+      <form id="auth-form">
+        <label>Email
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" name="password" required minlength="8" autocomplete="current-password">
+        </label>
+        <p class="form-error" id="auth-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="auth-submit">Sign in</button>
+        <button class="btn btn-ghost" type="button" id="auth-toggle">New here? Create an account</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="account" hidden>
+    <div class="wrap">
+      <h2>Your invitations</h2>
+      <p class="section-lead" id="account-email"></p>
+      <form class="invite-form" id="invite-form">
+        <h3>New invitation</h3>
+        <label>Event type
+          <select name="event_type" required>
+            <option value="wedding">Wedding</option>
+            <option value="birthday">Birthday</option>
+            <option value="party">Party</option>
+            <option value="religious">Religious</option>
+            <option value="memorial">Memorial</option>
+          </select>
+        </label>
+        <label>Title
+          <input type="text" name="title" required maxlength="120" placeholder="For example, Our wedding">
+        </label>
+        <label>Event date
+          <input type="date" name="event_date">
+        </label>
+        <label>Venue
+          <input type="text" name="venue" maxlength="200">
+        </label>
+        <label>Message
+          <textarea name="message" rows="3" maxlength="1000"></textarea>
+        </label>
+        <label>Language
+          <select name="language">
+            <option value="both">Khmer and English</option>
+            <option value="en">English</option>
+            <option value="km">Khmer</option>
+          </select>
+        </label>
+        <p class="form-error" id="invite-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="invite-submit">Create invitation</button>
+      </form>
+      <ul class="invite-list" id="invite-list"></ul>
+      <button class="btn btn-ghost" type="button" id="signout-btn">Sign out</button>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-foot">
@@ -428,5 +516,232 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
   </div>
 </footer>
 
+<script>
+const API_URL = 'http://localhost:3000'; // Change this if the backend runs somewhere else.
+const TOKEN_KEY = 'invite_token';
+const EMAIL_KEY = 'invite_email';
+let authMode = 'login';
+
+const $ = id => document.getElementById(id);
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(API_URL + path, { ...options, headers });
+  } catch {
+    throw new Error('Cannot reach the server. Check that the backend is running.');
+  }
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) {
+    const error = new Error((data && data.error) || `Request failed (${res.status}).`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+function renderAuthMode() {
+  const register = authMode === 'register';
+  $('auth-title').textContent = register ? 'Create an account' : 'Sign in';
+  $('auth-submit').textContent = register ? 'Create account' : 'Sign in';
+  $('auth-toggle').textContent = register ? 'Already have an account? Sign in' : 'New here? Create an account';
+}
+
+function showAuthForm() {
+  renderAuthMode();
+  $('auth-error').textContent = '';
+  $('auth').hidden = false;
+  $('auth').scrollIntoView({ behavior: 'smooth' });
+  $('auth-form').elements.email.focus();
+}
+
+function showAccount(email) {
+  $('auth').hidden = true;
+  $('account').hidden = false;
+  $('account-email').textContent = `Signed in as ${email}`;
+  $('signin-btn').textContent = 'My invitations';
+}
+
+const EVENT_LABELS = { wedding: 'Wedding', birthday: 'Birthday', party: 'Party', religious: 'Religious', memorial: 'Memorial' };
+
+async function loadInvitations() {
+  const list = $('invite-list');
+  list.replaceChildren();
+  const invitations = await api('/api/invitations');
+  if (invitations.length === 0) {
+    const empty = document.createElement('li');
+    empty.textContent = 'No invitations yet.';
+    list.append(empty);
+    return;
+  }
+  for (const inv of invitations) {
+    const item = document.createElement('li');
+
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = inv.title;
+    const details = document.createElement('span');
+    details.textContent = [EVENT_LABELS[inv.event_type], inv.event_date, inv.published ? 'Published' : 'Draft']
+      .filter(Boolean)
+      .join(', ');
+    info.append(title, document.createElement('br'), details);
+
+    const actions = document.createElement('div');
+    actions.className = 'invite-actions';
+
+    const publish = document.createElement('button');
+    publish.className = 'btn btn-ghost';
+    publish.type = 'button';
+    publish.textContent = inv.published ? 'Unpublish' : 'Publish';
+    publish.addEventListener('click', () => changeInvitation(inv.id, { published: !inv.published }));
+
+    const remove = document.createElement('button');
+    remove.className = 'btn btn-danger';
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.addEventListener('click', () => deleteInvitation(inv.id, inv.title));
+
+    if (inv.published) {
+      const copy = document.createElement('button');
+      copy.className = 'btn btn-ghost';
+      copy.type = 'button';
+      copy.textContent = 'Copy guest link';
+      copy.addEventListener('click', () => copyGuestLink(inv.slug));
+      actions.append(publish, copy, remove);
+    } else {
+      actions.append(publish, remove);
+    }
+    item.append(info, actions);
+    list.append(item);
+  }
+}
+
+async function copyGuestLink(slug) {
+  const link = new URL(`invitation.html?slug=${encodeURIComponent(slug)}`, window.location.href).href;
+  try {
+    await navigator.clipboard.writeText(link);
+    alert('Guest link copied:\n' + link);
+  } catch {
+    prompt('Copy this guest link:', link);
+  }
+}
+
+async function changeInvitation(id, changes) {
+  try {
+    await api(`/api/invitations/${id}`, { method: 'PATCH', body: JSON.stringify(changes) });
+    await loadInvitations();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteInvitation(id, title) {
+  if (!confirm(`Delete "${title}"? Its guest replies will be deleted too.`)) return;
+  try {
+    await api(`/api/invitations/${id}`, { method: 'DELETE' });
+    await loadInvitations();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(EMAIL_KEY);
+  $('account').hidden = true;
+  $('invite-list').replaceChildren();
+  $('signin-btn').textContent = 'Sign in';
+}
+
+async function signOut() {
+  try {
+    await api('/api/auth/logout', { method: 'POST' });
+  } catch {
+    // The session may have expired already. Clear it on this device either way.
+  }
+  clearSession();
+}
+
+$('signin-btn').addEventListener('click', () => {
+  if (localStorage.getItem(TOKEN_KEY)) {
+    $('account').hidden = false;
+    $('account').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    authMode = 'login';
+    showAuthForm();
+  }
+});
+
+$('auth-toggle').addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  $('auth-error').textContent = '';
+  renderAuthMode();
+});
+
+$('auth-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const path = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+  const body = JSON.stringify({
+    email: form.elements.email.value.trim(),
+    password: form.elements.password.value,
+  });
+  $('auth-submit').disabled = true;
+  try {
+    const data = await api(path, { method: 'POST', body });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(EMAIL_KEY, data.email);
+    form.reset();
+    showAccount(data.email);
+    await loadInvitations();
+  } catch (err) {
+    $('auth-error').textContent = err.message;
+  } finally {
+    $('auth-submit').disabled = false;
+  }
+});
+
+$('invite-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const errorEl = $('invite-error');
+  errorEl.textContent = '';
+  const body = JSON.stringify({
+    event_type: form.elements.event_type.value,
+    title: form.elements.title.value.trim(),
+    event_date: form.elements.event_date.value,
+    venue: form.elements.venue.value.trim(),
+    message: form.elements.message.value.trim(),
+    language: form.elements.language.value,
+  });
+  $('invite-submit').disabled = true;
+  try {
+    await api('/api/invitations', { method: 'POST', body });
+    form.reset();
+    await loadInvitations();
+  } catch (err) {
+    errorEl.textContent = err.message;
+  } finally {
+    $('invite-submit').disabled = false;
+  }
+});
+
+$('signout-btn').addEventListener('click', signOut);
+
+// Restore the last session when the page loads.
+(async function restoreSession() {
+  if (!localStorage.getItem(TOKEN_KEY)) return;
+  try {
+    await loadInvitations();
+    showAccount(localStorage.getItem(EMAIL_KEY) || '');
+  } catch (err) {
+    if (err.status === 401) clearSession();
+  }
+})();
+</script>
 </body>
 </html>
