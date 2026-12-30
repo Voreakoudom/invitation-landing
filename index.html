@@ -238,7 +238,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .auth-wrap form .btn { justify-self: start; }
 .form-error { min-height: 1.5em; margin: 0; color: #9B2226; }
 .invite-list { list-style: none; margin: 0 0 2rem; padding: 0; }
-.invite-list li {
+.invite-list > li {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem;
   border-top: 1px solid var(--line); padding: 1rem 0;
 }
@@ -255,6 +255,10 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .invite-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .invite-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
 .btn-danger { background: transparent; color: #9B2226; border-color: #9B2226; }
+.replies { flex-basis: 100%; margin-top: 0.5rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); }
+.replies p { margin: 0 0 0.5rem; }
+.reply-list { list-style: none; margin: 0; padding: 0; }
+.reply-list li { border-top: 1px solid var(--line); padding: 0.4rem 0; }
 /* Small screens */
 @media (max-width: 900px) {
   .hero .wrap, .templates, .steps, .plans, .foot { grid-template-columns: 1fr; }
@@ -593,30 +597,70 @@ async function loadInvitations() {
     const actions = document.createElement('div');
     actions.className = 'invite-actions';
 
-    const publish = document.createElement('button');
-    publish.className = 'btn btn-ghost';
-    publish.type = 'button';
-    publish.textContent = inv.published ? 'Unpublish' : 'Publish';
-    publish.addEventListener('click', () => changeInvitation(inv.id, { published: !inv.published }));
+    const repliesBox = document.createElement('div');
+    repliesBox.className = 'replies';
+    repliesBox.hidden = true;
 
-    const remove = document.createElement('button');
-    remove.className = 'btn btn-danger';
-    remove.type = 'button';
-    remove.textContent = 'Delete';
-    remove.addEventListener('click', () => deleteInvitation(inv.id, inv.title));
+    const repliesButton = button('btn btn-ghost', 'Replies', () => toggleReplies(inv.id, repliesBox, repliesButton));
 
+    actions.append(button('btn btn-ghost', inv.published ? 'Unpublish' : 'Publish', () => changeInvitation(inv.id, { published: !inv.published })));
     if (inv.published) {
-      const copy = document.createElement('button');
-      copy.className = 'btn btn-ghost';
-      copy.type = 'button';
-      copy.textContent = 'Copy guest link';
-      copy.addEventListener('click', () => copyGuestLink(inv.slug));
-      actions.append(publish, copy, remove);
-    } else {
-      actions.append(publish, remove);
+      actions.append(button('btn btn-ghost', 'Copy guest link', () => copyGuestLink(inv.slug)));
     }
-    item.append(info, actions);
+    actions.append(repliesButton, button('btn btn-danger', 'Delete', () => deleteInvitation(inv.id, inv.title)));
+
+    item.append(info, actions, repliesBox);
     list.append(item);
+  }
+}
+
+function button(className, label, onClick) {
+  const element = document.createElement('button');
+  element.className = className;
+  element.type = 'button';
+  element.textContent = label;
+  element.addEventListener('click', onClick);
+  return element;
+}
+
+async function toggleReplies(id, box, toggle) {
+  if (!box.hidden) {
+    box.hidden = true;
+    toggle.textContent = 'Replies';
+    return;
+  }
+  box.hidden = false;
+  toggle.textContent = 'Hide replies';
+  box.textContent = 'Loading replies…';
+  try {
+    const data = await api(`/api/invitations/${id}/rsvps`);
+    const yes = data.summary.find(s => s.response === 'yes') || { replies: 0, guests: 0 };
+    const no = data.summary.find(s => s.response === 'no') || { replies: 0 };
+    box.replaceChildren();
+
+    const summary = document.createElement('p');
+    summary.textContent = `Attending: ${yes.replies} replies, ${yes.guests} people. Not attending: ${no.replies} replies.`;
+    box.append(summary);
+
+    if (data.replies.length === 0) {
+      const none = document.createElement('p');
+      none.textContent = 'No replies yet.';
+      box.append(none);
+      return;
+    }
+
+    const list = document.createElement('ul');
+    list.className = 'reply-list';
+    for (const r of data.replies) {
+      const row = document.createElement('li');
+      row.textContent = r.response === 'yes'
+        ? `${r.guest_name}: yes, ${r.guests_count} people`
+        : `${r.guest_name}: no`;
+      list.append(row);
+    }
+    box.append(list);
+  } catch (err) {
+    box.textContent = err.message;
   }
 }
 
