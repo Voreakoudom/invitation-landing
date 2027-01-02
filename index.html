@@ -259,6 +259,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .replies p { margin: 0 0 0.5rem; }
 .reply-list { list-style: none; margin: 0; padding: 0; }
 .reply-list li { border-top: 1px solid var(--line); padding: 0.4rem 0; }
+.swatch img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* Small screens */
 @media (max-width: 900px) {
   .hero .wrap, .templates, .steps, .plans, .foot { grid-template-columns: 1fr; }
@@ -336,7 +337,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
     <div class="wrap">
       <h2>Templates</h2>
       <p class="section-lead">Start from a design, then change the names, colors, and text.</p>
-      <div class="templates">
+      <div class="templates" id="template-list">
         <article class="template">
           <div class="swatch" style="--c:#4A1A2A">Sample card</div>
           <h3>Classic gold</h3>
@@ -786,6 +787,38 @@ $('signout-btn').addEventListener('click', signOut);
     if (err.status === 401) clearSession();
   }
 })();
+
+// Show templates added on the admin page. If the server can't be reached, the sample cards stay.
+async function loadTemplates() {
+  const list = $('template-list');
+  try {
+    const res = await fetch(`${API_URL}/api/templates`);
+    if (!res.ok) return;
+    const templates = await res.json();
+    if (templates.length === 0) return;
+    list.replaceChildren();
+    for (const t of templates) {
+      const card = document.createElement('article');
+      card.className = 'template';
+      const frame = document.createElement('div');
+      frame.className = 'swatch';
+      frame.style.background = t.color;
+      const img = document.createElement('img');
+      img.src = t.image;
+      img.alt = t.name;
+      frame.append(img);
+      const title = document.createElement('h3');
+      title.textContent = t.name;
+      const desc = document.createElement('p');
+      desc.textContent = t.description;
+      card.append(frame, title, desc);
+      list.append(card);
+    }
+  } catch {
+    // Keep the sample cards.
+  }
+}
+loadTemplates();
 </script>
 </body>
 </html>

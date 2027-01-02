@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manage templates | Your Brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Khmer:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --wine: #4A1A2A; --wine-deep: #2E0F1A; --paper: #FCFAF7; --card: #FFFDF9; --ink: #241A1D; --muted: #6B5C60; --line: #D9CBBF; --on-dark: #F3ECE6; }
+body { margin: 0; font-family: "Noto Sans Khmer", "Helvetica Neue", Arial, sans-serif; line-height: 1.7; color: var(--ink); background: var(--paper); }
+[hidden] { display: none !important; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 1.25rem; }
+header { background: var(--wine-deep); }
+header .wrap { padding-top: 1rem; padding-bottom: 1rem; }
+header a { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 700; color: var(--on-dark); text-decoration: none; }
+main { padding: 2.5rem 0 4rem; }
+h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; line-height: 1.1; margin: 0 0 1rem; }
+h1 { font-size: 2.5rem; color: var(--wine); }
+h2 { font-size: 1.75rem; margin-top: 2.5rem; }
+.notice { color: var(--muted); }
+.notice a { color: var(--wine); }
+form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+label { display: grid; gap: 0.35rem; color: var(--muted); font-size: 0.95rem; }
+input[type="text"], textarea, input[type="file"] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 0.6rem 0.75rem; }
+input[type="color"] { width: 4rem; height: 2.4rem; padding: 0; border: 1px solid var(--line); background: none; }
+button { font: inherit; justify-self: start; padding: 0.7rem 1.3rem; background: var(--wine); color: var(--paper); border: 1px solid var(--wine); border-radius: 2px; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+.error { color: #9B2226; min-height: 1.5em; margin: 0; }
+.ok { color: var(--wine); min-height: 1.5em; margin: 0; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: grid; grid-template-columns: 96px 1fr auto; gap: 1rem; align-items: center; border-top: 1px solid var(--line); padding: 0.9rem 0; }
+.list img { width: 96px; height: 72px; object-fit: cover; border: 1px solid var(--line); }
+.list p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.list li button { padding: 0.4rem 0.8rem; font-size: 0.9rem; background: transparent; color: #9B2226; border-color: #9B2226; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html">Your Brand</a></div></header>
+
+<main class="wrap">
+  <h1>Manage templates</h1>
+  <p class="notice" id="status">Checking sign-in…</p>
+
+  <section id="editor" hidden>
+    <form id="template-form">
+      <label>Template name
+        <input type="text" name="name" required maxlength="80" placeholder="For example, Classic gold">
+      </label>
+      <label>Short description
+        <textarea name="description" rows="2" maxlength="300"></textarea>
+      </label>
+      <label>Background color
+        <input type="color" name="color" value="#4a1a2a">
+      </label>
+      <label>Picture
+        <input type="file" name="image" accept="image/*" required>
+      </label>
+      <p class="error" id="form-error" role="alert"></p>
+      <p class="ok" id="form-ok" role="status"></p>
+      <button type="submit" id="save-button">Add template</button>
+    </form>
+
+    <h2>Current templates</h2>
+    <ul class="list" id="template-list"></ul>
+  </section>
+</main>
+
+<script>
+const API_URL = 'https://invitation-backend-17lm.onrender.com'; // Same address as index.html.
+const TOKEN_KEY = 'invite_token';
+const $ = id => document.getElementById(id);
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(API_URL + path, { ...options, headers });
+  } catch {
+    throw new Error('Cannot reach the server. Check that the backend is running.');
+  }
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) {
+    const error = new Error((data && data.error) || `Request failed (${res.status}).`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+// Shrink the picture so it stays small enough to save.
+async function shrinkPicture(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 800 / bitmap.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
+async function loadTemplates() {
+  const list = $('template-list');
+  list.replaceChildren();
+  const templates = await api('/api/templates');
+  if (templates.length === 0) {
+    const empty = document.createElement('li');
+    empty.style.gridColumn = '1 / -1';
+    empty.textContent = 'No templates yet.';
+    list.append(empty);
+    return;
+  }
+  for (const t of templates) {
+    const item = document.createElement('li');
+    const img = document.createElement('img');
+    img.src = t.image;
+    img.alt = t.name;
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = t.name;
+    const desc = document.createElement('p');
+    desc.textContent = t.description;
+    info.append(title, desc);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.addEventListener('click', async () => {
+      if (!confirm(`Delete "${t.name}"?`)) return;
+      try {
+        await api(`/api/templates/${t.id}`, { method: 'DELETE' });
+        await loadTemplates();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+    item.append(img, info, remove);
+    list.append(item);
+  }
+}
+
+$('template-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  $('form-error').textContent = '';
+  $('form-ok').textContent = '';
+  const file = form.elements.image.files[0];
+  if (!file) {
+    $('form-error').textContent = 'Choose a picture.';
+    return;
+  }
+  $('save-button').disabled = true;
+  try {
+    const image = await shrinkPicture(file);
+    if (image.length > 700000) throw new Error('This picture is still too large. Choose a smaller one.');
+    await api('/api/templates', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: form.elements.name.value.trim(),
+        description: form.elements.description.value.trim(),
+        color: form.elements.color.value,
+        image,
+      }),
+    });
+    form.reset();
+    form.elements.color.value = '#4a1a2a';
+    $('form-ok').textContent = 'Template added. It now appears on the main page.';
+    await loadTemplates();
+  } catch (err) {
+    $('form-error').textContent = err.message;
+  } finally {
+    $('save-button').disabled = false;
+  }
+});
+
+(async function start() {
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    $('status').innerHTML = 'Sign in on the <a href="index.html">main page</a> first, then come back here.';
+    return;
+  }
+  $('status').textContent = 'Only accounts listed by the site owner can add or delete templates.';
+  $('editor').hidden = false;
+  try {
+    await loadTemplates();
+  } catch (err) {
+    $('status').textContent = err.message;
+  }
+})();
+</script>
+</body>
+</html>
